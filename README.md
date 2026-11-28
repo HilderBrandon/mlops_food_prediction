@@ -190,16 +190,14 @@ flowchart LR
     D -.-> E1 & E2 & E3 & E4
     E1 & E2 & E3 & E4 --> R[registro]
 ```
-<img width="1316" height="398" alt="image" src="https://github.com/user-attachments/assets/9681edfe-72e5-4f25-9a7d-8443f29f4e45" />
-
 
 Grafo real en Prefect:
 
-![Grafo de entrenamiento-food en Prefect](docs/img/prefect-grafo-entrenamiento.png)
+<img width="1316" height="398" alt="image" src="https://github.com/user-attachments/assets/9681edfe-72e5-4f25-9a7d-8443f29f4e45" />
 
 - Entrena cada modelo de `candidatos` (regresión logística, random forest, gradient boosting y SVM) con las variables de `configs/features.yaml`. Cada candidato se evalúa en su propia tarea.
 - Cada candidato es un run en el experimento `food-prediction-mlops` con el tag `fase = entrenamiento`, sus parámetros (incluidos `features` y `n_features`), las métricas `auc`, `accuracy`, `precision`, `recall`, `f1` y el modelo.
-- El mejor candidato solo se registra como versión nueva de `food-modelo` y recibe el alias `champion` si su AUC ≥ `registro.umbral_auc` **y** supera al champion actual en más de `registro.mejora_minima`. Si no, el run queda en MLflow y el alias no cambia.
+- El mejor candidato solo se registra como versión nueva de `food-modelo-sin-feedback` (antes de la A3, `food-modelo`) y recibe el alias `champion` si su AUC ≥ `registro.umbral_auc` **y** supera al champion actual en más de `registro.mejora_minima`. Si no, el run queda en MLflow y el alias no cambia.
 
 Para cambiar las variables edita `seleccion` en `configs/features.yaml` (`ALL`, `NUMERIC` o `CUSTOM`).
 
@@ -222,7 +220,7 @@ El mejor candidato fue `food-rf` (AUC 0.9194). Como no había champion previo, s
 poetry run python flows/inferencia_flow.py
 ```
 
-Flow `inferencia-food`: carga `models:/food-modelo@champion`, toma un lote aleatorio de `inferencia.tamano_lote` clientes, guarda `data/predictions/prediccion_<fecha>.csv` y crea un run con tag `fase = inferencia`, `modelo_version` y `modelo_run_id`. Desde la A3 el lote sale de la parte de prueba y lleva drift emulado (ver 8.2).
+Flow `inferencia-food`: carga `models:/food-modelo-sin-feedback@champion`, toma un lote aleatorio de `inferencia.tamano_lote` clientes, guarda `data/predictions/prediccion_<fecha>.csv` y crea un run con tag `fase = inferencia`, `modelo_version` y `modelo_run_id`. Desde la A3 el lote sale de la parte de prueba y lleva drift emulado (ver 8.2).
 
 ### 7.3 Despliegues en Prefect
 
